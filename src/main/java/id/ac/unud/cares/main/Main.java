@@ -3,11 +3,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package id.ac.unud.cares.main;
-
-/**
- *
- * @author wike3
- */
 public class Main {
-    
+
+    public static void main(String[] args) {
+
+        System.out.println("=================================");
+        System.out.println(" CAMPUS RESOURCE SHARING SYSTEM");
+        System.out.println("=================================");
+
+    }
+
 }
