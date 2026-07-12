@@ -4,10 +4,49 @@
  */
 package id.ac.unud.cares.service;
 
-/**
- *
- * @author wike3
- */
+import id.ac.unud.cares.model.User;
+import java.util.ArrayList;
+
 public class UserService {
-    
+
+    private ArrayList<User> daftarUser;
+
+    public UserService() {
+        daftarUser = new ArrayList<>();
+    }
+
+    public void tambahUser(User user) {
+        daftarUser.add(user);
+        System.out.println("User berhasil ditambahkan.");
+    }
+
+    public void tampilkanUser() {
+        if (daftarUser.isEmpty()) {
+            System.out.println("Belum ada data user.");
+        } else {
+            for (User user : daftarUser) {
+                System.out.println(user);
+                System.out.println("----------------------");
+            }
+        }
+    }
+
+    public User cariUser(String idUser) {
+        for (User user : daftarUser) {
+            if (user.getIdUser().equalsIgnoreCase(idUser)) {
+                return user;
+            }
+        }
+        return null;
+    }
+
+    public User login(String email, String password) {
+        for (User user : daftarUser) {
+            if (user.getEmail().equalsIgnoreCase(email)
+                    && user.getPassword().equals(password)) {
+                return user;
+            }
+        }
+        return null;
+    }
 }
