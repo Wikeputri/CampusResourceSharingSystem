@@ -88,6 +88,10 @@ public class BarangService {
     public void setDaftarBarang(ArrayList<Barang> daftarBarang) {
         this.daftarBarang = daftarBarang;
     }
+    
+    public int getJumlahBarang() {
+    return daftarBarang.size();
+    }
 }
     
 

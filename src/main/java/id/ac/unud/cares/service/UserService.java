@@ -5,6 +5,7 @@
 package id.ac.unud.cares.service;
 
 import id.ac.unud.cares.model.User;
+import id.ac.unud.cares.model.Mahasiswa;
 import java.util.ArrayList;
 
 public class UserService {
@@ -48,5 +49,19 @@ public class UserService {
             }
         }
         return null;
+    }
+    public Mahasiswa cariMahasiswa(String idUser) {
+
+    for (User user : daftarUser) {
+
+        if (user.getIdUser().equalsIgnoreCase(idUser)
+                && user instanceof Mahasiswa) {
+
+            return (Mahasiswa) user;
+        }
+    }
+
+    return null;
+
     }
 }
