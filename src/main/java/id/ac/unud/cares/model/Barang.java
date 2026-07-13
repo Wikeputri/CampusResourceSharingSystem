@@ -14,16 +14,18 @@ public class Barang {
     private String kategori;
     private int jumlah;
     private String status;
+    private String idPemilik;
 
     public Barang() {
     }
 
-    public Barang(String idBarang, String namaBarang, String kategori, int jumlah, String status) {
+    public Barang(String idBarang, String namaBarang, String kategori, int jumlah, String status, String idPemilik) {
         this.idBarang = idBarang;
         this.namaBarang = namaBarang;
         this.kategori = kategori;
         this.jumlah = jumlah;
         this.status = status;
+        this.idPemilik = idPemilik;
     }
 
     public String getIdBarang() {
@@ -65,6 +67,15 @@ public class Barang {
     public void setStatus(String status) {
         this.status = status;
     }
+    
+    public String getIdPemilik() {
+        return idPemilik;
+    }
+
+    public void setIdPemilik(String idPemilik) {
+        this.idPemilik = idPemilik;
+    }
+    
 
     @Override
     public String toString() {
@@ -72,7 +83,8 @@ public class Barang {
                "\nNama Barang : " + namaBarang +
                "\nKategori    : " + kategori +
                "\nJumlah      : " + jumlah +
-               "\nStatus      : " + status;
+               "\nStatus      : " + status +
+               "\nID Pemilik  : " + idPemilik;
     }
     
 }

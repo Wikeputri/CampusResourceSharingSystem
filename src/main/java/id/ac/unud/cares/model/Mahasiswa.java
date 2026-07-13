@@ -9,16 +9,18 @@ public class Mahasiswa extends User {
     private String nim;
     private String jurusan;
     private String angkatan;
+    private String noWhatsapp;
 
     public Mahasiswa() {
     }
 
     public Mahasiswa(String idUser, String nama, String email, String password,
-                     String nim, String jurusan, String angkatan) {
+                     String nim, String jurusan, String angkatan, String noWhatsapp) {
         super(idUser, nama, email, password);
         this.nim = nim;
         this.jurusan = jurusan;
         this.angkatan = angkatan;
+        this.noWhatsapp = noWhatsapp;
     }
 
     public String getNim() {
@@ -44,12 +46,21 @@ public class Mahasiswa extends User {
     public void setAngkatan(String angkatan) {
         this.angkatan = angkatan;
     }
+    
+    public String getNoWhatsapp() {
+        return noWhatsapp;
+    }
+
+    public void setNoWhatsapp(String noWhatsapp) {
+        this.noWhatsapp = noWhatsapp;
+    }
 
     @Override
     public String toString() {
         return super.toString() +
                "\nNIM          : " + nim +
                "\nJurusan      : " + jurusan +
-               "\nAngkatan     : " + angkatan;
+               "\nAngkatan     : " + angkatan +
+               "\nWhatsApp     : " + noWhatsapp;
     }
 }

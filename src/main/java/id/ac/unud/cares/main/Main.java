@@ -7,12 +7,18 @@ package id.ac.unud.cares.main;
 import id.ac.unud.cares.service.UserService;
 import id.ac.unud.cares.service.BarangService;
 import id.ac.unud.cares.service.PeminjamanService;
+
 import id.ac.unud.cares.model.User;
 import id.ac.unud.cares.model.Barang;
 import id.ac.unud.cares.model.Mahasiswa;
 import id.ac.unud.cares.model.Peminjaman;
+
 import id.ac.unud.cares.utils.FileManager;
 import java.util.Scanner;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class Main {
 
@@ -24,13 +30,17 @@ public class Main {
         BarangService barangService = new BarangService();
         PeminjamanService peminjamanService = new PeminjamanService();
         
+        User userLogin = null;
+        
+        userService.setDaftarUser(FileManager.loadUser());
         barangService.setDaftarBarang(FileManager.loadBarang());
 
         int pilihan;
         
-            int nomorUser = 1;
+            int nomorUser = userService.getJumlahUser() + 1;
             int nomorBarang = barangService.getJumlahBarang() + 1;
             int nomorPeminjaman = 1;
+            DateTimeFormatter formatTanggal = DateTimeFormatter.ofPattern("dd-MM-yyyy");
             
         do {
 
@@ -44,6 +54,7 @@ public class Main {
             System.out.println("5. Lihat Barang");
             System.out.println("6. Pinjam Barang");
             System.out.println("7. Lihat Data Peminjaman");
+            System.out.println("8. Kembalikan Barang");
             System.out.println("0. Keluar");
             System.out.print("Pilih menu : ");
 
@@ -56,14 +67,18 @@ public class Main {
 
                     System.out.println("\n=== Registrasi User ===");
 
-                    String idUser = String.format("U%03d", nomorUser++);
-                    System.out.println("ID User : " + idUser);
-
                     System.out.print("Nama : ");
                     String nama = input.nextLine();
 
                     System.out.print("Email : ");
                     String email = input.nextLine();
+                    if (userService.emailSudahTerdaftar(email)) {
+                        System.out.println("Email sudah terdaftar.");
+                        break;
+                    }
+                    
+                    String idUser = String.format("U%03d", nomorUser++);
+                    System.out.println("ID User : " + idUser);
 
                     System.out.print("Password : ");
                     String password = input.nextLine();
@@ -76,6 +91,9 @@ public class Main {
 
                     System.out.print("Angkatan : ");
                     String angkatan = input.nextLine();
+                    
+                    System.out.print("No. WhatsApp : ");
+                    String noWhatsapp = input.nextLine();
 
                     Mahasiswa mahasiswa = new Mahasiswa(
                             idUser,
@@ -84,10 +102,12 @@ public class Main {
                             password,
                             nim,
                             jurusan,
-                            angkatan
+                            angkatan,
+                            noWhatsapp
                     );
 
                     userService.tambahUser(mahasiswa);
+                    FileManager.saveUser(userService.getDaftarUser());
 
                     break;
 
@@ -104,11 +124,11 @@ public class Main {
                     System.out.print("Password : ");
                     String passwordLogin = input.nextLine();
 
-                    User loginUser = userService.login(emailLogin, passwordLogin);
+                    userLogin = userService.login(emailLogin, passwordLogin);
 
-                    if (loginUser != null) {
+                    if (userLogin != null) {
                         System.out.println("Login berhasil.");
-                        System.out.println("Selamat datang, " + loginUser.getNama());
+                        System.out.println("Selamat datang, " + userLogin.getNama());
                     } else {
                         System.out.println("Email atau password salah.");
                     }
@@ -116,10 +136,12 @@ public class Main {
                     break;
 
                 case 4:
+                    if (userLogin == null) {
+                        System.out.println("Silakan login terlebih dahulu.");
+                        break;
+                    }
+                    
                     System.out.println("\n=== Tambah Barang ===");
-
-                    String idBarang = String.format("B%03d", nomorBarang++);
-                    System.out.println("ID Barang : " + idBarang);
 
                     System.out.print("Nama Barang : ");
                     String namaBarang = input.nextLine();
@@ -161,29 +183,59 @@ public class Main {
                     System.out.print("Jumlah : ");
                     int jumlah = input.nextInt();
                     input.nextLine();
+                    
+                    if (jumlah <= 0) {
+                        System.out.println("Jumlah barang harus lebih dari 0.");
+                        break;
+                    }
 
-                    String status = "Tersedia";
+                    Barang barangLama = barangService.cariBarang(namaBarang, kategori);
 
-                    Barang barang = new Barang(idBarang, namaBarang, kategori, jumlah, status);
+                    if (barangLama != null) {
 
-                    barangService.tambahBarang(barang);
+                        barangLama.setJumlah(barangLama.getJumlah() + jumlah);
+
+                        System.out.println("Barang sudah ada.");
+                        System.out.println("Jumlah barang berhasil diperbarui menjadi "
+                                + barangLama.getJumlah());
+
+                    } else {
+                        String idBarang = String.format("B%03d", nomorBarang++);
+                        System.out.println("ID Barang : " + idBarang);
+
+                        String status = "Tersedia";
+
+                        Barang barang = new Barang(
+                                idBarang,
+                                namaBarang,
+                                kategori,
+                                jumlah,
+                                status,
+                                userLogin.getIdUser()
+                        );
+
+                        barangService.tambahBarang(barang);
+                    }
+
                     FileManager.saveBarang(barangService.getDaftarBarang());
 
                     break;
 
                 case 5:
-                    barangService.lihatBarang();
+                    barangService.lihatBarang(userService);
                     break;
 
                 case 6:
 
-                    System.out.println("\n=== Pinjam Barang ===");
+                    if (userLogin == null) {
+                        System.out.println("Silakan login terlebih dahulu.");
+                        break;
+                    }
                     
-                    String idPeminjaman = String.format("P%03d", nomorPeminjaman++);
-                    System.out.println("ID Peminjaman : " + idPeminjaman);
+                    System.out.println("\n=== Pinjam Barang ===");
 
-                    System.out.println("\nDaftar Barang:");
-                    barangService.lihatBarang();
+                    System.out.println("\n=== Barang yang Tersedia ===");
+                    barangService.lihatBarangTersedia(userService);
                     
                     System.out.print("ID User : ");
                     String idUserPinjam = input.nextLine();
@@ -205,17 +257,39 @@ public class Main {
                         break;
                     }
                     
+                    if (barangPinjam.getJumlah() == 0) {
+                        System.out.println("Maaf, stok barang habis.");
+                        break;
+                    }
+                    
                     if (!barangPinjam.getStatus().equalsIgnoreCase("Tersedia")) {
                         System.out.println("Barang sedang dipinjam dan tidak tersedia.");
                         break;
                     }
                     
-                    System.out.print("Tanggal Pinjam : ");
+                    System.out.print("Tanggal Pinjam (dd-MM-yyyy) : ");
                     String tanggalPinjam = input.nextLine();
 
-                    System.out.print("Tanggal Kembali : ");
+                    System.out.print("Tanggal Kembali (dd-MM-yyyy) : ");
                     String tanggalKembali = input.nextLine();
 
+                    try {
+
+                        LocalDate tglPinjam = LocalDate.parse(tanggalPinjam, formatTanggal);
+                        LocalDate tglKembali = LocalDate.parse(tanggalKembali, formatTanggal);
+
+                        if (tglKembali.isBefore(tglPinjam)) {
+                            System.out.println("Tanggal kembali tidak boleh sebelum tanggal pinjam.");
+                            break;
+                        }
+
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Format tanggal salah. Gunakan format dd-MM-yyyy.");
+                        break;
+                    }
+
+                    String idPeminjaman = String.format("P%03d", nomorPeminjaman++);
+                    System.out.println("ID Peminjaman : " + idPeminjaman);
                     Peminjaman peminjaman = new Peminjaman(
                             idPeminjaman,
                             mahasiswaPinjam,
@@ -224,23 +298,87 @@ public class Main {
                             tanggalKembali,
                             "Dipinjam"
                     );
-
+                    
                     peminjamanService.tambahPeminjaman(peminjaman);
-                    
-                    barangPinjam.setStatus("Dipinjam");
-                    
+
+                    // Simpan otomatis ke file
+                    FileManager.savePeminjaman(peminjamanService.getDaftarPeminjaman());
+
+                    barangPinjam.setJumlah(barangPinjam.getJumlah() - 1);
+
+                    // Status barang mengikuti jumlah stok
+                    if (barangPinjam.getJumlah() > 0) {
+                        barangPinjam.setStatus("Tersedia");
+                    } else {
+                        barangPinjam.setStatus("Dipinjam");
+                    }
+
                     FileManager.saveBarang(barangService.getDaftarBarang());
-                   
-                    System.out.println("Status barang berubah menjadi Dipinjam.");
+
+                    System.out.println("Peminjaman berhasil.");
 
                     break;
 
                 case 7:
+                    if (userLogin == null) {
+                        System.out.println("Silakan login terlebih dahulu.");
+                        break;
+                    }
+                    
                     peminjamanService.lihatPeminjaman();
+                    break;
+                    
+                case 8:
+                    if (userLogin == null) {
+                        System.out.println("Silakan login terlebih dahulu.");
+                        break;
+                    }
+
+                    System.out.println("\n=== Kembalikan Barang ===");
+
+                    peminjamanService.lihatPeminjaman();
+
+                    System.out.print("ID Peminjaman : ");
+                    String idPeminjamanKembali = input.nextLine();
+
+                    Peminjaman dataPeminjaman =
+                            peminjamanService.cariPeminjaman(idPeminjamanKembali);
+
+                    if (dataPeminjaman == null) {
+                        System.out.println("Data peminjaman tidak ditemukan.");
+                        break;
+                    }
+
+                    if (dataPeminjaman.getStatus().equalsIgnoreCase("Dikembalikan")) {
+                        System.out.println("Barang sudah pernah dikembalikan.");
+                        break;
+                    }
+
+                    // Ubah status peminjaman
+                    dataPeminjaman.setStatus("Dikembalikan");
+
+                    // Ambil barang yang dipinjam
+                    Barang barang = dataPeminjaman.getBarang();
+
+                    // Tambah stok
+                    barang.setJumlah(barang.getJumlah() + 1);
+
+                    // Status barang mengikuti jumlah
+                    if (barang.getJumlah() > 0) {
+                        barang.setStatus("Tersedia");
+                    } else {
+                        barang.setStatus("Dipinjam");
+                    }
+
+                    FileManager.saveBarang(barangService.getDaftarBarang());
+                    FileManager.savePeminjaman(peminjamanService.getDaftarPeminjaman());
+
+                    System.out.println("Barang berhasil dikembalikan.");
+
                     break;
 
                 case 0:
-                    System.out.println("Terima kasih.");
+                    System.out.println("\nTerima kasih telah menggunakan Campus Resource Sharing System.");
                     break;
 
                 default:

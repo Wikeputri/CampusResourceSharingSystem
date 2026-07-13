@@ -50,6 +50,17 @@ public class UserService {
         }
         return null;
     }
+    
+    public boolean emailSudahTerdaftar(String email) {
+        for (User user : daftarUser) {
+            if (user.getEmail().equalsIgnoreCase(email)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+    
     public Mahasiswa cariMahasiswa(String idUser) {
 
     for (User user : daftarUser) {
@@ -63,5 +74,16 @@ public class UserService {
 
     return null;
 
+    }
+    public ArrayList<User> getDaftarUser() {
+        return daftarUser;
+    }
+
+    public void setDaftarUser(ArrayList<User> daftarUser) {
+        this.daftarUser = daftarUser;
+    }
+
+    public int getJumlahUser() {
+        return daftarUser.size();
     }
 }

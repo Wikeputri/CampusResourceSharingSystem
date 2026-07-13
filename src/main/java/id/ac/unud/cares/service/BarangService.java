@@ -6,6 +6,9 @@ package id.ac.unud.cares.service;
 
 import id.ac.unud.cares.model.Barang;
 import java.util.ArrayList;
+import id.ac.unud.cares.model.User;
+import id.ac.unud.cares.model.Mahasiswa;
+
 
 /**
  *
@@ -23,7 +26,7 @@ public class BarangService {
         System.out.println("Barang berhasil ditambahkan.");
     }
 
-    public void lihatBarang() {
+    public void lihatBarang(UserService userService) {
 
         if (daftarBarang.isEmpty()) {
             System.out.println("Belum ada data barang.");
@@ -33,7 +36,23 @@ public class BarangService {
         System.out.println("========== DAFTAR BARANG ==========");
 
         for (Barang barang : daftarBarang) {
-            System.out.println(barang);
+            User pemilik = userService.cariUser(barang.getIdPemilik());
+
+            System.out.println("ID Barang   : " + barang.getIdBarang());
+            System.out.println("Nama Barang : " + barang.getNamaBarang());
+            System.out.println("Kategori    : " + barang.getKategori());
+            System.out.println("Jumlah      : " + barang.getJumlah());
+            System.out.println("Status      : " + barang.getStatus());
+
+            if (pemilik != null) {
+                System.out.println("Pemilik     : " + pemilik.getNama());
+
+                if (pemilik instanceof Mahasiswa) {
+                    Mahasiswa mahasiswa = (Mahasiswa) pemilik;
+                    System.out.println("WhatsApp    : " + mahasiswa.getNoWhatsapp());
+                }
+            }
+
             System.out.println("----------------------------------");
         }
     }
@@ -68,6 +87,39 @@ public class BarangService {
 
         return false;
     }
+    
+    public void lihatBarangTersedia(UserService userService) {
+    boolean ada = false;
+
+    System.out.println("======= BARANG TERSEDIA =======");
+
+    for (Barang barang : daftarBarang) {
+
+        if (barang.getJumlah() > 0) {
+
+            User pemilik = userService.cariUser(barang.getIdPemilik());
+
+            System.out.println("ID Barang   : " + barang.getIdBarang());
+            System.out.println("Nama Barang : " + barang.getNamaBarang());
+            System.out.println("Kategori    : " + barang.getKategori());
+            System.out.println("Jumlah      : " + barang.getJumlah());
+            System.out.println("Status      : " + barang.getStatus());
+
+            if (pemilik instanceof Mahasiswa) {
+                Mahasiswa mahasiswa = (Mahasiswa) pemilik;
+                System.out.println("Pemilik     : " + mahasiswa.getNama());
+                System.out.println("WhatsApp    : " + mahasiswa.getNoWhatsapp());
+            }
+
+            System.out.println("------------------------------");
+            ada = true;
+        }
+    }
+
+        if (!ada) {
+            System.out.println("Tidak ada barang yang tersedia.");
+        }
+    }
 
     public boolean hapusBarang(String idBarang) {
 
@@ -92,6 +144,19 @@ public class BarangService {
     public int getJumlahBarang() {
     return daftarBarang.size();
     }
-}
     
+    public Barang cariBarang(String namaBarang, String kategori) {
+
+        for (Barang barang : daftarBarang) {
+
+            if (barang.getNamaBarang().trim().equalsIgnoreCase(namaBarang.trim())
+                    && barang.getKategori().equalsIgnoreCase(kategori)) {
+
+                return barang;
+            }
+        }
+
+        return null;
+    }
+}
 
